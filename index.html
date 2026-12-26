@@ -72,6 +72,10 @@ nav{view-transition-name:nav}
 #app{padding-top:56px}
 .ctl{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}.ctl button{padding:10px 4px}.ctl button:disabled{opacity:.35}
 .paused .pri,.paused #p15,.paused #quit{opacity:.35;pointer-events:none}
+.wt{text-align:center;margin:4px 0 14px}.wt p{margin:0 0 2px}.wt b{font:700 56px/1 "Barlow Condensed",Impact,sans-serif;color:var(--ac);text-shadow:0 0 18px rgba(0,240,255,.55);font-variant-numeric:tabular-nums}.wt span{font:700 34px/1 "Barlow Condensed",Impact,sans-serif;color:var(--mu)}
+.rg{position:relative;width:220px;height:220px;margin:14px auto}.rg svg{position:absolute;inset:0}.ri{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}.ri p{margin:0 0 2px;font-size:13px}.ri b{font:700 52px/1 "Barlow Condensed",Impact,sans-serif;color:var(--ac);text-shadow:0 0 16px rgba(0,240,255,.55);font-variant-numeric:tabular-nums}.ri span{font:700 26px/1.1 "Barlow Condensed",Impact,sans-serif;color:var(--mu)}
+.cd{font:700 64px/1 "Barlow Condensed",Impact,sans-serif;text-align:center;color:var(--mg);text-shadow:0 0 16px rgba(255,43,214,.5);margin:0 0 12px}
+.tg{font:700 48px/1 "Barlow Condensed",Impact,sans-serif;text-align:center;color:var(--mg);margin:8px 0 0}
 </style>
 </head>
 <body>
@@ -136,8 +140,9 @@ function nav(){$('nav').innerHTML=['today','plan','progress'].map(t=>`<button cl
 $('nav').onclick=ev=>{const b=ev.target.closest('button');if(b){const o=['today','plan','progress'],d=o.indexOf(b.dataset.t)>=o.indexOf(tab)?1:-1;go(()=>{tab=b.dataset.t;Q=null;clear();stopU();draw()},d)}};
 function clear(){clearInterval(T);T=null}
 let U=null;const f=ms=>{const s=Math.max(0,Math.floor(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+function est(it){let t=0;it.forEach((x,i)=>{const n=parseInt(x.r)||0;t+=/min/.test(x.r)?n*60*x.s:/s$/.test(x.r)?x.s*(n+10):x.s*45;t+=75*(x.s-1);if(i)t+=90});return t*1000}
 function stopU(){clearInterval(U);U=null}
-function startU(){stopU();U=setInterval(()=>{if(!Q||Q.t0==null)return;const a=$('tw'),b=$('te');const n=Q.ps||Date.now();if(a)a.textContent=f(n-Q.t0);if(b)b.textContent=f(n-Q.e0)},500)}
+function startU(){stopU();U=setInterval(()=>{if(!Q||Q.t0==null)return;const a=$('tw'),b=$('te');const n=Q.ps||Date.now();if(a)a.textContent=f(n-Q.t0);const r=$('rp');if(r)r.style.strokeDashoffset=653.45*(1-Math.min(1,(n-Q.t0)/(Q.est||1)))},500)}
 function go(fn,d){document.documentElement.style.setProperty('--d',d||1);if(document.startViewTransition&&!matchMedia('(prefers-reduced-motion:reduce)').matches)document.startViewTransition(fn);else fn()}
 
 function banner(){
@@ -177,14 +182,17 @@ function progress(){
 
 function player(){
  const it=Q.items[Q.i],last=Q.mode;
- const hd=`<div class="tbar"><span>Workout <b id="tw">${f((Q.ps||Date.now())-Q.t0)}</b></span><span>This exercise <b id="te">${f((Q.ps||Date.now())-Q.e0)}</b></span></div><div class="ctl"><button id="cs" ${Q.ps?'':'disabled'}>Start</button><button id="cp" ${Q.ps?'disabled':''}>Stop</button><button id="cr">Reset</button></div><p class="mu">Exercise ${Q.i+1} of ${Q.items.length}${Q.ps?' · Paused':''}</p>`;
+ const C=653.45,nw=Q.ps||Date.now(),p0=Math.min(1,(nw-Q.t0)/(Q.est||1));
+ const ring=`<div class="rg"><svg viewBox="0 0 240 240" width="220" height="220" aria-hidden="true"><circle cx="120" cy="120" r="116" fill="none" stroke="var(--mu)" stroke-width="6" stroke-dasharray="2 10.15" opacity=".45"/><circle cx="120" cy="120" r="102" fill="none" stroke="var(--ln)" stroke-width="12"/><circle id="rp" cx="120" cy="120" r="102" fill="none" stroke="var(--ac)" stroke-width="12" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-p0)}" transform="rotate(-90 120 120)" style="filter:drop-shadow(0 0 6px var(--ac))"/></svg><div class="ri"><p class="mu">Workout time</p><b id="tw">${f(nw-Q.t0)}</b><span>/ ${f(Q.est)}</span></div></div>`;
+ const ctl=`<div class="ctl"><button id="cs" ${Q.ps?'':'disabled'}>Start</button><button id="cp" ${Q.ps?'disabled':''}>Stop</button><button id="cr">Reset</button></div>`;
+ const hd=`<p class="mu">Exercise ${Q.i+1} of ${Q.items.length}${Q.ps?' · Paused':''}</p>`;
  if(Q.mode==='check')return`<h1>Workout done</h1><p>How did your groin and incision feel?</p>
   <button class="opt" data-c="0">Felt fine</button><button class="opt" data-c="1">Mild pulling</button><button class="opt" data-c="2">Bulge or sharp pain</button>`;
  if(Q.mode==='end')return`<h1>Logged</h1><p class="mu">Total time ${f(Q.dur)}</p>${Q.c==2?'<div class="card warn">Stop training and call your surgeon. A new bulge or sharp groin pain needs a check.</div>':Q.c==1?'<div class="card warn">Mild pulling is a signal to lower the load next session. If it lasts or grows, check in with your surgeon.</div>':'<p>Good work. Eat protein and rest up.</p>'}<button class="pri" id="home">Back to today</button>`;
- if(Q.mode==='rest'){const nx=Q.set<=it.s?it:Q.items[Q.i];return`${hd}<h2>Rest</h2><div class="tm">${Q.left}</div><p class="mu" style="text-align:center">Next: ${nx.n}, set ${Q.set} of ${nx.s}</p><div class="row"><button id="p15" style="flex:1">+15 sec</button><button class="pri" id="skip" style="flex:2">Skip rest</button></div>`}
- if(Q.mode==='hold')return`${hd}<h1>${it.n}</h1><div class="tm">${Q.left}</div><p class="mu" style="text-align:center">Breathe out steadily. Don’t hold your breath.</p>`;
+ if(Q.mode==='rest'){const nx=Q.set<=it.s?it:Q.items[Q.i];return`${hd}<h2>Rest</h2>${ring}<div class="cd">${Q.left}</div>${ctl}<p class="mu" style="text-align:center">Next: ${nx.n}, set ${Q.set} of ${nx.s}</p><div class="row"><button id="p15" style="flex:1">+15 sec</button><button class="pri" id="skip" style="flex:2">Skip rest</button></div>`}
+ if(Q.mode==='hold')return`${hd}<h1>${it.n}</h1>${ring}<div class="cd">${Q.left}</div>${ctl}<p class="mu" style="text-align:center">Breathe out steadily. Don’t hold your breath.</p>`;
  const cardio=/min/.test(it.r),hold=/s$/.test(it.r);
- return`${hd}<h1>${it.n}</h1><p class="mu">Set ${Q.set} of ${it.s}</p><div class="tm" style="font-size:84px">${it.r}</div>
+ return`${hd}<h1>${it.n}</h1><p class="mu">Set ${Q.set} of ${it.s}</p><div class="tg">${it.r}</div>${ring}${ctl}
  <button class="pri" id="${hold?'hold':'done'}">${hold?'Start hold':cardio?'Finished':'Set done'}</button>
  <p class="mu" style="margin-top:14px">Stop 2 to 3 reps short of failure. Exhale on the effort.</p>
  <button id="quit" style="margin-top:8px">End workout</button>`}
@@ -197,7 +205,7 @@ function after(){
  else if(Q.i<Q.items.length-1){Q.i++;Q.set=1;Q.e0=Date.now();run('rest',90)}
  else Q.mode='check';
  go(draw,1)}
-function begin(){const [n,all]=sess(new Date().getDay());Q={name:n,items:all.filter(ok),i:0,set:1,mode:'work',left:0,t0:Date.now(),e0:Date.now()};startU();go(draw,1)}
+function begin(){const [n,all]=sess(new Date().getDay());Q={name:n,items:all.filter(ok),i:0,set:1,mode:'work',left:0,t0:Date.now(),e0:Date.now()};Q.est=est(Q.items);startU();go(draw,1)}
 
 function draw(){
  nav();const a=$('app');
