@@ -68,9 +68,12 @@ nav{view-transition-name:nav}
 @keyframes vi{from{opacity:0;transform:translateX(calc(var(--d)*44px));clip-path:inset(0 0 100% 0);filter:hue-rotate(-80deg) saturate(2)}to{clip-path:inset(0)}}
 @media (prefers-reduced-motion:reduce){.card .ex{animation:none}::view-transition-old(root),::view-transition-new(root){animation:none}}
 .tbar{display:flex;justify-content:space-between;gap:10px;border:1px solid var(--ln);border-left:3px solid var(--ac);padding:8px 12px;margin-bottom:12px;font-size:14px;color:var(--mu)}.tbar b{color:var(--ac);font:700 22px/1 "Barlow Condensed",Impact,sans-serif;margin-left:6px;font-variant-numeric:tabular-nums}
+.snd{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);right:12px;z-index:10;min-height:36px;padding:6px 12px;font-size:14px;view-transition-name:snd}
+#app{padding-top:56px}
 </style>
 </head>
 <body>
+<button class="snd" id="snd"></button>
 <div id="app"></div>
 <nav><div id="nav"></div></nav>
 <script>
@@ -95,7 +98,7 @@ const PLAN={
 };
 const PN=['Recovery','Foundation','Build','Advance'];
 const DAYS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
-let S={phase:0,cleared:false,logs:[],pro:{d:'',g:0}};
+let S={phase:0,cleared:false,logs:[],pro:{d:'',g:0},snd:false,vol:.6,src:'mine'};
 try{const r=localStorage.getItem('granite1');if(r)S=Object.assign(S,JSON.parse(r))}catch(x){}
 const save=()=>{try{localStorage.setItem('granite1',JSON.stringify(S))}catch(x){}};
 const dk=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -105,6 +108,28 @@ let tab='today',Q=null,T=null;
 const $=id=>document.getElementById(id);
 const sum=a=>a.reduce((t,i)=>t+i.s,0);
 
+
+const TRK=['music/cyberbeats.mp3'];let ti=0;const MU=new Audio();MU.preload='auto';MU.loop=TRK.length===1;MU.onended=()=>{ti=(ti+1)%TRK.length;MU.src=TRK[ti];MU.play().catch(()=>{})};
+function duck(){MU.volume=Math.min(1,S.vol*(mood==='rest'?.35:1))}
+function playMine(){if(!MU.getAttribute('src'))MU.src=TRK[ti];duck();if(MU.paused)MU.play().catch(()=>{})}
+let AC=null,MG=null,NB=null,mood='menu',step=0,nt=0;
+const CH=[[57,60,64],[53,57,60],[48,52,55],[55,59,62]],mf=m=>440*Math.pow(2,(m-69)/12);
+const MO={menu:{b:84,k:0,h:0,bs:0,ar:2,pd:1},work:{b:126,k:1,h:1,bs:1,ar:2,pd:1},rest:{b:70,k:0,h:0,bs:0,ar:0,pd:1}};
+function tone(t,f,d,ty,v,fl){const o=AC.createOscillator(),g=AC.createGain(),l=AC.createBiquadFilter();o.type=ty;o.frequency.value=f;l.type='lowpass';l.frequency.value=fl;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(l);l.connect(g);g.connect(MG);o.start(t);o.stop(t+d+.05)}
+function kick(t){const o=AC.createOscillator(),g=AC.createGain();o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(40,t+.12);g.gain.setValueAtTime(.9,t);g.gain.exponentialRampToValueAtTime(.001,t+.2);o.connect(g);g.connect(MG);o.start(t);o.stop(t+.22)}
+function hat(t,v){const s=AC.createBufferSource(),g=AC.createGain(),h=AC.createBiquadFilter();s.buffer=NB;h.type='highpass';h.frequency.value=7000;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+.05);s.connect(h);h.connect(g);g.connect(MG);s.start(t);s.stop(t+.06)}
+function sched(){if(!AC||AC.state!=='running'||S.src==='mine')return;const M=MO[mood],sd=60/M.b/4;if(nt<AC.currentTime)nt=AC.currentTime+.05;
+ while(nt<AC.currentTime+.25){const s=step%16,c=CH[Math.floor(step/16)%4];
+  if(M.k&&s%4==0)kick(nt);if(M.h&&s%4==2)hat(nt,.25);if(M.h&&s%2==1)hat(nt,.08);
+  if(M.bs&&s%2==0)tone(nt,mf(c[0]-24),sd*1.6,'sawtooth',.16,500);
+  if(M.ar&&s%M.ar==0)tone(nt,mf(c[Math.floor(step/M.ar)%3]+12),sd*2,'square',.05,2500);
+  if(s==0&&M.pd)c.forEach(n=>tone(nt,mf(n),sd*15,'sawtooth',.035,900));
+  nt+=sd;step++}}
+function startAudio(){try{if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();MG=AC.createGain();MG.gain.value=S.vol*.8;MG.connect(AC.destination);NB=AC.createBuffer(1,AC.sampleRate*.2,AC.sampleRate);const d=NB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;nt=AC.currentTime+.1;setInterval(sched,100)}if(AC.state!=='running')AC.resume()}catch(x){}if(S.src==='mine')playMine()}
+function beep(){if(!S.snd||!AC||AC.state!=='running')return;if(Q.left>0&&Q.left<=3)tone(AC.currentTime,880,.12,'square',.12,3000);else if(Q.left===0)tone(AC.currentTime,1320,.3,'square',.14,3000)}
+function togg(){S.snd=!S.snd;save();if(S.snd)startAudio();else{MU.pause();if(AC)AC.suspend()}draw()}
+function setSrc(x){S.src=x;save();if(S.snd){if(x==='mine'){startAudio()}else{MU.pause();startAudio()}}draw()}
+document.addEventListener('pointerdown',()=>{if(S.snd&&(!AC||AC.state!=='running'||(S.src==='mine'&&MU.paused)))startAudio()});
 function nav(){$('nav').innerHTML=['today','plan','progress'].map(t=>`<button class="${tab===t?'on':''}" data-t="${t}">${t[0].toUpperCase()+t.slice(1)}</button>`).join('')}
 $('nav').onclick=ev=>{const b=ev.target.closest('button');if(b){const o=['today','plan','progress'],d=o.indexOf(b.dataset.t)>=o.indexOf(tab)?1:-1;go(()=>{tab=b.dataset.t;Q=null;clear();stopU();draw()},d)}};
 function clear(){clearInterval(T);T=null}
@@ -132,6 +157,7 @@ function plan(){
  const lst=n=>{const [nm,it]=sess(n);return`<div class="card"><div class="row"><b>${DAYS[n]}: ${nm}</b></div>${it.map(i=>`<div class="ex ${ok(i)?'':'lock'}"><span>${i.n}</span><span class="mu">${i.s} × ${i.r}</span></div>`).join('')||'<span class="mu">Rest</span>'}</div>`};
  return`<h1>Plan</h1><h2>Phase</h2><div class="seg">${PN.map((p,i)=>`<button class="${S.phase===i?'on':''}" data-p="${i}">${p}</button>`).join('')}</div>
  <p class="mu">Move up when you hit the top of every rep range with clean form. Take a lighter week every fourth week.</p>
+ <h2>Sound</h2><div class="card"><div class="row"><span>Music and countdown beeps</span><button id="snd2">${S.snd?'Turn off':'Turn on'}</button></div><div class="seg" style="grid-template-columns:1fr 1fr;margin-top:12px"><button class="${S.src==='mine'?'on':''}" data-s="mine">My songs</button><button class="${S.src==='synth'?'on':''}" data-s="synth">Synth</button></div><input id="vol" type="range" min="0" max="100" value="${Math.round(S.vol*100)}" style="width:100%;margin-top:12px;accent-color:var(--ac)" aria-label="Volume"></div>
  <h2>Surgeon clearance</h2><div class="card"><div class="row"><span>${S.cleared?'Cleared for core, dips and hanging work':'Not cleared yet'}</span><button id="clr">${S.cleared?'Lock again':'I’m cleared'}</button></div></div>
  <h2>This week</h2>${[1,2,3,4,5,6].map(lst).join('')}`}
 
@@ -161,7 +187,7 @@ function player(){
  <p class="mu" style="margin-top:14px">Stop 2 to 3 reps short of failure. Exhale on the effort.</p>
  <button id="quit" style="margin-top:8px">End workout</button>`}
 
-function tick(){Q.left--;if(Q.left<=0){clear();if(Q.mode==='rest'){Q.mode='work';go(draw,1);return}else if(Q.mode==='hold'){after();return}}draw()}
+function tick(){Q.left--;beep();if(Q.left<=0){clear();if(Q.mode==='rest'){Q.mode='work';go(draw,1);return}else if(Q.mode==='hold'){after();return}}draw()}
 function run(m,s){Q.mode=m;Q.left=s;clear();T=setInterval(tick,1000)}
 function after(){
  const it=Q.items[Q.i];clear();
@@ -173,10 +199,16 @@ function begin(){const [n,all]=sess(new Date().getDay());Q={name:n,items:all.fil
 
 function draw(){
  nav();const a=$('app');
+ mood=Q?(Q.mode==='rest'?'rest':(Q.mode==='check'||Q.mode==='end')?'menu':'work'):'menu';
+ duck();
+ $('snd').textContent='Sound '+(S.snd?'on':'off');
  if(Q){a.innerHTML=player();bindPlayer();return}
  a.innerHTML=tab==='today'?today():tab==='plan'?plan():progress();
  if($('go'))$('go').onclick=begin;
  a.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{S.phase=+b.dataset.p;save();draw()});
+ a.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>setSrc(b.dataset.s));
+ if($('snd2'))$('snd2').onclick=togg;
+ if($('vol'))$('vol').oninput=ev=>{S.vol=ev.target.value/100;if(MG)MG.gain.value=S.vol*.8;duck();save()};
  if($('clr'))$('clr').onclick=()=>{S.cleared=!S.cleared;save();draw()};
  a.querySelectorAll('[data-pro]').forEach(b=>b.onclick=()=>{const v=+b.dataset.pro;if(S.pro.d!==dk())S.pro={d:dk(),g:0};S.pro.g=v?S.pro.g+v:0;save();draw()});
 }
@@ -190,6 +222,7 @@ function bindPlayer(){
  if($('home'))$('home').onclick=()=>{Q=null;tab='today';stopU();go(draw,-1)};
  a.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const c=+b.dataset.c;Q.dur=Date.now()-Q.t0;stopU();S.logs.push({d:dk(),n:Q.name,p:S.phase,c,m:Math.round(Q.dur/6e4)});save();Q.c=c;Q.mode='end';go(draw,1)});
 }
+$('snd').onclick=togg;
 draw();
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script>
