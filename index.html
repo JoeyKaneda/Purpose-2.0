@@ -185,7 +185,7 @@ function player(){
  const C=653.45,nw=Q.ps||Date.now(),p0=Math.min(1,(nw-Q.t0)/(Q.est||1));
  const ring=`<div class="rg"><svg viewBox="0 0 240 240" width="220" height="220" aria-hidden="true"><circle cx="120" cy="120" r="116" fill="none" stroke="var(--mu)" stroke-width="6" stroke-dasharray="2 10.15" opacity=".45"/><circle cx="120" cy="120" r="102" fill="none" stroke="var(--ln)" stroke-width="12"/><circle id="rp" cx="120" cy="120" r="102" fill="none" stroke="var(--ac)" stroke-width="12" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-p0)}" transform="rotate(-90 120 120)" style="filter:drop-shadow(0 0 6px var(--ac))"/></svg><div class="ri"><p class="mu">Workout time</p><b id="tw">${f(nw-Q.t0)}</b><span>/ ${f(Q.est)}</span></div></div>`;
  const ctl=`<div class="ctl"><button id="cs" ${Q.ps?'':'disabled'}>Start</button><button id="cp" ${Q.ps?'disabled':''}>Stop</button><button id="cr">Reset</button></div>`;
- const hd=`<p class="mu">Exercise ${Q.i+1} of ${Q.items.length}${Q.ps?' · Paused':''}</p>`;
+ const hd=`<p class="mu">Exercise ${Q.i+1} of ${Q.items.length}${Q.ps?(Q.fresh?' · Press Start to begin':' · Paused'):''}</p>`;
  if(Q.mode==='check')return`<h1>Workout done</h1><p>How did your groin and incision feel?</p>
   <button class="opt" data-c="0">Felt fine</button><button class="opt" data-c="1">Mild pulling</button><button class="opt" data-c="2">Bulge or sharp pain</button>`;
  if(Q.mode==='end')return`<h1>Logged</h1><p class="mu">Total time ${f(Q.dur)}</p>${Q.c==2?'<div class="card warn">Stop training and call your surgeon. A new bulge or sharp groin pain needs a check.</div>':Q.c==1?'<div class="card warn">Mild pulling is a signal to lower the load next session. If it lasts or grows, check in with your surgeon.</div>':'<p>Good work. Eat protein and rest up.</p>'}<button class="pri" id="home">Back to today</button>`;
@@ -205,7 +205,7 @@ function after(){
  else if(Q.i<Q.items.length-1){Q.i++;Q.set=1;Q.e0=Date.now();run('rest',90)}
  else Q.mode='check';
  go(draw,1)}
-function begin(){const [n,all]=sess(new Date().getDay());Q={name:n,items:all.filter(ok),i:0,set:1,mode:'work',left:0,t0:Date.now(),e0:Date.now()};Q.est=est(Q.items);startU();go(draw,1)}
+function begin(){const [n,all]=sess(new Date().getDay());Q={name:n,items:all.filter(ok),i:0,set:1,mode:'work',left:0,t0:Date.now(),e0:Date.now(),ps:Date.now(),fresh:1};Q.est=est(Q.items);startU();go(draw,1)}
 
 function draw(){
  nav();const a=$('app');
@@ -225,8 +225,8 @@ function draw(){
 function bindPlayer(){
  const a=$('app'),it=Q.items&&Q.items[Q.i];
  if($('cp'))$('cp').onclick=()=>{Q.ps=Date.now();draw()};
- if($('cs'))$('cs').onclick=()=>{const d=Date.now()-Q.ps;Q.t0+=d;Q.e0+=d;Q.ps=0;draw()};
- if($('cr'))$('cr').onclick=()=>{clear();Q.set=1;Q.mode='work';Q.left=0;Q.e0=Q.ps||Date.now();draw()};
+ if($('cs'))$('cs').onclick=()=>{const d=Date.now()-Q.ps;Q.t0+=d;Q.e0+=d;Q.ps=0;Q.fresh=0;draw()};
+ if($('cr'))$('cr').onclick=()=>{const n=Q.ps||Date.now();Q.t0=n;Q.e0=n;draw()};
  if($('done'))$('done').onclick=after;
  if($('hold'))$('hold').onclick=()=>{run('hold',parseInt(it.r));draw()};
  if($('skip'))$('skip').onclick=()=>{clear();Q.mode='work';go(draw,1)};
