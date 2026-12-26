@@ -70,6 +70,8 @@ nav{view-transition-name:nav}
 .tbar{display:flex;justify-content:space-between;gap:10px;border:1px solid var(--ln);border-left:3px solid var(--ac);padding:8px 12px;margin-bottom:12px;font-size:14px;color:var(--mu)}.tbar b{color:var(--ac);font:700 22px/1 "Barlow Condensed",Impact,sans-serif;margin-left:6px;font-variant-numeric:tabular-nums}
 .snd{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);right:12px;z-index:10;min-height:36px;padding:6px 12px;font-size:14px;view-transition-name:snd}
 #app{padding-top:56px}
+.ctl{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}.ctl button{padding:10px 4px}.ctl button:disabled{opacity:.35}
+.paused .pri,.paused #p15,.paused #quit{opacity:.35;pointer-events:none}
 </style>
 </head>
 <body>
@@ -98,7 +100,7 @@ const PLAN={
 };
 const PN=['Recovery','Foundation','Build','Advance'];
 const DAYS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
-let S={phase:0,cleared:false,logs:[],pro:{d:'',g:0},snd:false,vol:.6,src:'mine'};
+let S={phase:0,cleared:false,logs:[],pro:{d:'',g:0},snd:true,vol:.6,src:'mine'};
 try{const r=localStorage.getItem('granite1');if(r)S=Object.assign(S,JSON.parse(r))}catch(x){}
 const save=()=>{try{localStorage.setItem('granite1',JSON.stringify(S))}catch(x){}};
 const dk=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -135,7 +137,7 @@ $('nav').onclick=ev=>{const b=ev.target.closest('button');if(b){const o=['today'
 function clear(){clearInterval(T);T=null}
 let U=null;const f=ms=>{const s=Math.max(0,Math.floor(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 function stopU(){clearInterval(U);U=null}
-function startU(){stopU();U=setInterval(()=>{if(!Q||Q.t0==null)return;const a=$('tw'),b=$('te');if(a)a.textContent=f(Date.now()-Q.t0);if(b)b.textContent=f(Date.now()-Q.e0)},500)}
+function startU(){stopU();U=setInterval(()=>{if(!Q||Q.t0==null)return;const a=$('tw'),b=$('te');const n=Q.ps||Date.now();if(a)a.textContent=f(n-Q.t0);if(b)b.textContent=f(n-Q.e0)},500)}
 function go(fn,d){document.documentElement.style.setProperty('--d',d||1);if(document.startViewTransition&&!matchMedia('(prefers-reduced-motion:reduce)').matches)document.startViewTransition(fn);else fn()}
 
 function banner(){
@@ -175,7 +177,7 @@ function progress(){
 
 function player(){
  const it=Q.items[Q.i],last=Q.mode;
- const hd=`<div class="tbar"><span>Workout <b id="tw">${f(Date.now()-Q.t0)}</b></span><span>This exercise <b id="te">${f(Date.now()-Q.e0)}</b></span></div><p class="mu">Exercise ${Q.i+1} of ${Q.items.length}</p>`;
+ const hd=`<div class="tbar"><span>Workout <b id="tw">${f((Q.ps||Date.now())-Q.t0)}</b></span><span>This exercise <b id="te">${f((Q.ps||Date.now())-Q.e0)}</b></span></div><div class="ctl"><button id="cs" ${Q.ps?'':'disabled'}>Start</button><button id="cp" ${Q.ps?'disabled':''}>Stop</button><button id="cr">Reset</button></div><p class="mu">Exercise ${Q.i+1} of ${Q.items.length}${Q.ps?' · Paused':''}</p>`;
  if(Q.mode==='check')return`<h1>Workout done</h1><p>How did your groin and incision feel?</p>
   <button class="opt" data-c="0">Felt fine</button><button class="opt" data-c="1">Mild pulling</button><button class="opt" data-c="2">Bulge or sharp pain</button>`;
  if(Q.mode==='end')return`<h1>Logged</h1><p class="mu">Total time ${f(Q.dur)}</p>${Q.c==2?'<div class="card warn">Stop training and call your surgeon. A new bulge or sharp groin pain needs a check.</div>':Q.c==1?'<div class="card warn">Mild pulling is a signal to lower the load next session. If it lasts or grows, check in with your surgeon.</div>':'<p>Good work. Eat protein and rest up.</p>'}<button class="pri" id="home">Back to today</button>`;
@@ -187,7 +189,7 @@ function player(){
  <p class="mu" style="margin-top:14px">Stop 2 to 3 reps short of failure. Exhale on the effort.</p>
  <button id="quit" style="margin-top:8px">End workout</button>`}
 
-function tick(){Q.left--;beep();if(Q.left<=0){clear();if(Q.mode==='rest'){Q.mode='work';go(draw,1);return}else if(Q.mode==='hold'){after();return}}draw()}
+function tick(){if(Q.ps)return;Q.left--;beep();if(Q.left<=0){clear();if(Q.mode==='rest'){Q.mode='work';go(draw,1);return}else if(Q.mode==='hold'){after();return}}draw()}
 function run(m,s){Q.mode=m;Q.left=s;clear();T=setInterval(tick,1000)}
 function after(){
  const it=Q.items[Q.i];clear();
@@ -202,8 +204,8 @@ function draw(){
  mood=Q?(Q.mode==='rest'?'rest':(Q.mode==='check'||Q.mode==='end')?'menu':'work'):'menu';
  duck();
  $('snd').textContent='Sound '+(S.snd?'on':'off');
- if(Q){a.innerHTML=player();bindPlayer();return}
- a.innerHTML=tab==='today'?today():tab==='plan'?plan():progress();
+ if(Q){a.className=Q.ps?'paused':'';a.innerHTML=player();bindPlayer();return}
+ a.className='';a.innerHTML=tab==='today'?today():tab==='plan'?plan():progress();
  if($('go'))$('go').onclick=begin;
  a.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{S.phase=+b.dataset.p;save();draw()});
  a.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>setSrc(b.dataset.s));
@@ -214,16 +216,22 @@ function draw(){
 }
 function bindPlayer(){
  const a=$('app'),it=Q.items&&Q.items[Q.i];
+ if($('cp'))$('cp').onclick=()=>{Q.ps=Date.now();draw()};
+ if($('cs'))$('cs').onclick=()=>{const d=Date.now()-Q.ps;Q.t0+=d;Q.e0+=d;Q.ps=0;draw()};
+ if($('cr'))$('cr').onclick=()=>{clear();Q.set=1;Q.mode='work';Q.left=0;Q.e0=Q.ps||Date.now();draw()};
  if($('done'))$('done').onclick=after;
  if($('hold'))$('hold').onclick=()=>{run('hold',parseInt(it.r));draw()};
  if($('skip'))$('skip').onclick=()=>{clear();Q.mode='work';go(draw,1)};
  if($('p15'))$('p15').onclick=()=>{Q.left+=15;draw()};
  if($('quit'))$('quit').onclick=()=>{clear();stopU();Q=null;go(draw,-1)};
  if($('home'))$('home').onclick=()=>{Q=null;tab='today';stopU();go(draw,-1)};
- a.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const c=+b.dataset.c;Q.dur=Date.now()-Q.t0;stopU();S.logs.push({d:dk(),n:Q.name,p:S.phase,c,m:Math.round(Q.dur/6e4)});save();Q.c=c;Q.mode='end';go(draw,1)});
+ a.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const c=+b.dataset.c;Q.dur=(Q.ps||Date.now())-Q.t0;Q.ps=0;stopU();S.logs.push({d:dk(),n:Q.name,p:S.phase,c,m:Math.round(Q.dur/6e4)});save();Q.c=c;Q.mode='end';go(draw,1)});
 }
 $('snd').onclick=togg;
+if(!S.auto){S.snd=true;S.auto=1;save()}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){MU.pause();if(AC)AC.suspend()}else if(S.snd)startAudio()});
 draw();
+if(S.snd)startAudio();
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script>
 </body>
