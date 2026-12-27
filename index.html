@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="format-detection" content="telephone=no,address=no,email=no,date=no">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Purpose</title>
 <meta name="claude:search" content="A mobile-style home calisthenics workout app with a daily guided workout, set and rest timers, a four-phase plan from post-surgery recovery to advanced skills, and progress and protein tracking. Looks like a fitness coaching app such as BetterMe.">
@@ -90,6 +91,16 @@ body{background:#000}
 @keyframes lk{from{opacity:0;transform:translateX(-24px)}}
 @media (prefers-reduced-motion:reduce){.wp,.wlk{animation:none!important}.wic{display:none}}
 :root{--hb:calc(max(48px,9vh) + env(safe-area-inset-bottom,0px))}
+*{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+body{touch-action:manipulation}
+img,svg{-webkit-user-drag:none;pointer-events:none}
+.ttl{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
+.ttl b{font:700 clamp(50px,8vh,68px)/1 "Barlow Condensed",Impact,sans-serif;color:var(--ink);text-shadow:-2px 0 var(--mg),2px 0 var(--ac);letter-spacing:.03em}
+.ttl span{font:600 clamp(18px,2.6vh,24px)/1.1 "Barlow Condensed",Impact,sans-serif;letter-spacing:.2em;color:var(--ac);text-shadow:0 0 12px rgba(0,240,255,.55)}
+.ttl b{line-height:.86}
+.wtl{position:absolute;z-index:3;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + max(14px,2vh));pointer-events:none;animation:fadeIn 1.2s ease 2.7s both}
+.wl.again .wtl{animation:fadeIn .45s ease both}
+@media (prefers-reduced-motion:reduce){.wtl{animation:none!important}}
 </style>
 </head>
 <body>
@@ -135,7 +146,7 @@ let AC=null,MG=null,NB=null,mood='menu',step=0,nt=0;
 const mf=m=>440*Math.pow(2,(m-69)/12);
 function tone(t,f,d,ty,v,fl){const o=AC.createOscillator(),g=AC.createGain(),l=AC.createBiquadFilter();o.type=ty;o.frequency.value=f;l.type='lowpass';l.frequency.value=fl;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(l);l.connect(g);g.connect(MG);o.start(t);o.stop(t+d+.05)}
 function hat(t,v){const s=AC.createBufferSource(),g=AC.createGain(),h=AC.createBiquadFilter();s.buffer=NB;h.type='highpass';h.frequency.value=7000;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+.05);s.connect(h);h.connect(g);g.connect(MG);s.start(t);s.stop(t+.06)}
-function startAudio(){try{if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();MG=AC.createGain();MG.gain.value=S.vol*.8;MG.connect(AC.destination);NB=AC.createBuffer(1,AC.sampleRate*.2,AC.sampleRate);const d=NB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;}if(AC.state!=='running')AC.resume()}catch(x){}playMine()}
+function startAudio(){try{if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();MG=AC.createGain();MG.gain.value=S.vol*.64;MG.connect(AC.destination);NB=AC.createBuffer(1,AC.sampleRate*.2,AC.sampleRate);const d=NB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;}if(AC.state!=='running')AC.resume()}catch(x){}playMine()}
 function sfx(big){if(!S.snd||!AC||AC.state!=='running'||!NB)return;const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain(),l=AC.createBiquadFilter();
  o.type='sawtooth';o.frequency.setValueAtTime(180,t);o.frequency.exponentialRampToValueAtTime(1800,t+(big?.45:.25));l.type='lowpass';l.frequency.setValueAtTime(400,t);l.frequency.exponentialRampToValueAtTime(7000,t+.4);
  g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.2,t+.03);g.gain.exponentialRampToValueAtTime(.0001,t+(big?.6:.35));o.connect(l);l.connect(g);g.connect(MG);o.start(t);o.stop(t+.7);hat(t,.5);
@@ -143,6 +154,7 @@ function sfx(big){if(!S.snd||!AC||AC.state!=='running'||!NB)return;const t=AC.cu
  else tone(t+.25,mf(81),.25,'square',.09,3500)}
 function beep(){if(!S.snd||!AC||AC.state!=='running')return;if(Q.left>0&&Q.left<=3)tone(AC.currentTime,880,.12,'square',.12,3000);else if(Q.left===0)sfx(0)}
 function togg(){S.snd=!S.snd;save();if(S.snd)startAudio();else{MU.pause();if(AC)AC.suspend()}draw()}
+document.addEventListener('contextmenu',e=>e.preventDefault());
 document.addEventListener('pointerdown',()=>{if(S.snd&&(!AC||AC.state!=='running'||MU.paused))startAudio()});
 const dd=k=>{const [y,m,d]=k.split('-');return new Date(+y,+m-1,+d)};
 const lab=k=>dd(k).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
@@ -152,6 +164,11 @@ const hasW=k=>sess(dd(k).getDay())[1].length>0;
 const missed=k=>k<dk()&&k>=S.first&&hasW(k)&&!doneOn(k);
 let sel=dk();
 const PS=[0,'2027-01-10','2027-02-07','2027-03-07'];
+function fitT(){document.querySelectorAll('.ttl').forEach(t=>{const b=t.children[0],s=t.children[1],home=t.classList.contains('wtl'),W=innerWidth,H=innerHeight,cw=home?W:Math.min(W,480);
+ b.style.fontSize='100px';const k=b.getBoundingClientRect().width/100;if(!k)return;let fs=.75*cw/k;
+ if(home){const iw=Math.max(1.229*W,.59445*H),tp=parseFloat(getComputedStyle(t).top)||0;fs=Math.min(fs,(.16*iw/.59445-12-tp-4)/1.19)}
+ fs=Math.max(24,fs);b.style.fontSize=fs+'px';s.style.fontSize=fs*.3+'px';s.style.letterSpacing='0px';s.style.paddingLeft='0px';
+ const tw=b.getBoundingClientRect().width,sw=s.getBoundingClientRect().width,ls=Math.max(0,(tw-sw)/s.textContent.length);s.style.letterSpacing=ls+'px';s.style.paddingLeft=ls+'px'})}
 function nav(){document.querySelector('nav').style.display=tab==='home'&&!Q?'none':'';$('nav').innerHTML=['home','today','plan','progress','options'].map(t=>`<button class="${tab===t?'on':''}" data-t="${t}">${t[0].toUpperCase()+t.slice(1)}</button>`).join('')}
 $('nav').onclick=ev=>{const b=ev.target.closest('button');if(b){const o=['home','today','plan','progress','options'],d=o.indexOf(b.dataset.t)>=o.indexOf(tab)?1:-1;go(()=>{tab=b.dataset.t;Q=null;clear();stopU();draw()},d)}};
 function clear(){clearInterval(T);T=null}
@@ -179,8 +196,8 @@ function today(){
  <h2>${items.length?'Swap in another workout':'Pick a workout'}</h2>${others||'<p class="mu">Nothing unlocked yet.</p>'}`}
 
 
-function welcome(){const c=intro?'':' again';intro=false;return`<div class="wl${c}" id="wl"><div class="wp"></div><div class="wic"></div><div class="wm">${[['today','Today'],['plan','Plan'],['progress','Progress'],['options','Options']].map(([k,t],i)=>`<button class="wlk" data-go="${k}" style="animation-delay:${2.9+i*.18}s">${t}</button>`).join('')}</div></div>`}
-function options(){return`<h1>Options</h1><h2>Sound</h2><div class="card"><div class="row"><span>Music and countdown beeps</span><button id="snd2">${S.snd?'Turn off':'Turn on'}</button></div><input id="vol" type="range" min="0" max="100" value="${Math.round(S.vol*100)}" style="width:100%;margin-top:12px;accent-color:var(--ac)" aria-label="Volume"></div>
+function welcome(){const c=intro?'':' again';intro=false;return`<div class="wl${c}" id="wl"><div class="wp"></div><div class="wic"></div><div class="ttl wtl"><b>Purpose</b><span>Calisthenics Coach</span></div><div class="wm">${[['today','Today'],['plan','Plan'],['progress','Progress'],['options','Options']].map(([k,t],i)=>`<button class="wlk" data-go="${k}" style="animation-delay:${2.9+i*.18}s">${t}</button>`).join('')}</div></div>`}
+function options(){return`<div class="ttl" style="margin:2px 0 20px"><b>Purpose</b><span>Calisthenics Coach</span></div><h1>Options</h1><h2>Sound</h2><div class="card"><div class="row"><span>Music and countdown beeps</span><button id="snd2">${S.snd?'Turn off':'Turn on'}</button></div><input id="vol" type="range" min="0" max="100" value="${Math.round(S.vol*100)}" style="width:100%;margin-top:12px;accent-color:var(--ac)" aria-label="Volume"></div>
  <h2>Surgeon clearance</h2><div class="card"><div class="row"><span>${S.cleared?'Cleared for core, dips and hanging work':'Not cleared yet'}</span><button id="clr">${S.cleared?'Lock again':'I’m cleared'}</button></div></div>`}
 function plan(){
  const mn=S.phase?PS[S.phase]:shift(dk(),-dd(dk()).getDay()),lst=n=>{const [nm,it]=sess(n),k=shift(mn,n);return`<div class="card"><div class="row"><b>${DAYS[n]} ${dd(k).getMonth()+1}/${dd(k).getDate()}: ${nm}</b><span class="mu">${doneOn(k)?'Done':''}</span></div>${it.map(i=>`<div class="ex ${ok(i)?'':'lock'}"><span>${i.n}</span><span class="mu">${i.s} × ${i.r}</span></div>`).join('')||'<span class="mu">Rest</span>'}</div>`};
@@ -235,7 +252,7 @@ function draw(){
  
  if(tab==='home'&&!Q&&$('wl'))return;
  if(Q){a.className=Q.ps?'paused':'';a.innerHTML=player();bindPlayer();return}
- a.className='';a.innerHTML=tab==='home'?welcome():tab==='today'?today():tab==='plan'?plan():tab==='options'?options():progress();
+ a.className='';a.innerHTML=tab==='home'?welcome():tab==='today'?today():tab==='plan'?plan():tab==='options'?options():progress();fitT();
  a.querySelectorAll('[data-t2]').forEach(b=>b.onclick=()=>go(()=>{tab=b.dataset.t2;draw()},1));
  a.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const t=b.dataset.go;go(()=>{tab=t;draw()},1)});
  if($('go'))$('go').onclick=()=>begin(sel,dd(sel).getDay());
@@ -244,7 +261,7 @@ function draw(){
  a.querySelectorAll('[data-wk]').forEach(b=>b.onclick=()=>{const n=+b.dataset.wk;go(()=>{sel=shift(sel,n);draw()},n>0?1:-1)});
  a.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{S.phase=+b.dataset.p;save();draw()});
  if($('snd2'))$('snd2').onclick=togg;
- if($('vol'))$('vol').oninput=ev=>{S.vol=ev.target.value/100;if(MG)MG.gain.value=S.vol*.8;duck();save()};
+ if($('vol'))$('vol').oninput=ev=>{S.vol=ev.target.value/100;if(MG)MG.gain.value=S.vol*.64;duck();save()};
  if($('clr'))$('clr').onclick=()=>{S.cleared=!S.cleared;save();draw()};
  a.querySelectorAll('[data-pro]').forEach(b=>b.onclick=()=>{const v=+b.dataset.pro;if(S.pro.d!==dk())S.pro={d:dk(),g:0};S.pro.g=v?S.pro.g+v:0;save();draw()});
 }
@@ -263,7 +280,9 @@ function bindPlayer(){
 }
 if(!S.auto){S.snd=true;S.auto=1;save()}
 if(!S.first){S.first=dk();save()}
+if(!S.v2){S.vol=Math.min(1,S.vol*1.25);S.v2=1;save()}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){MU.pause();if(AC)AC.suspend()}else if(S.snd)startAudio()});
+addEventListener('resize',fitT);if(document.fonts)document.fonts.ready.then(fitT);
 draw();
 if(S.snd)startAudio();
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
