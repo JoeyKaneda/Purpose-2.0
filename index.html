@@ -77,6 +77,20 @@ nav{view-transition-name:nav}
 .cd{font:700 64px/1 "Barlow Condensed",Impact,sans-serif;text-align:center;color:var(--mg);text-shadow:0 0 16px rgba(255,43,214,.5);margin:0 0 12px}
 .tg{font:700 48px/1 "Barlow Condensed",Impact,sans-serif;text-align:center;color:var(--mg);margin:8px 0 0}
 .wk{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:10px 0 14px}.dy{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;min-height:64px;color:var(--ink)}.dy small{color:var(--mu);font-size:12px}.dy b{font:700 22px/1 "Barlow Condensed",Impact,sans-serif}.dy.td small{color:var(--ac)}.dy.sel{border-color:var(--mg);box-shadow:0 0 12px rgba(255,43,214,.5)}.dy i{width:8px;height:8px;border-radius:50%;margin-top:2px}.dy i.f{background:var(--ac);box-shadow:0 0 6px var(--ac)}.dy i.m{background:var(--mg)}.dy i.s{border:1px solid var(--mu)}.chip{min-height:32px;padding:4px 10px;font-size:14px;margin:4px 4px 0 0;border-color:var(--wn);color:var(--wn)}
+body{background:#000}
+.wl{position:fixed;inset:0;z-index:4;overflow:hidden;background:#05030a url(bg.jpg) 62% 18%/cover no-repeat;animation:intro 2.6s cubic-bezier(.16,.7,.2,1) both;display:flex;align-items:flex-end}
+.wl::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,3,10,.88) 0%,rgba(5,3,10,.5) 42%,rgba(5,3,10,0) 72%)}
+.wl.again{animation:fadeIn .45s ease both}.wl.again .wlk{animation-delay:.1s!important}
+.wm{position:relative;display:flex;flex-direction:column;gap:clamp(26px,7vh,56px);padding-left:max(28px,7vw);padding-bottom:var(--hb)}
+.wlk{background:none;border:0;padding:0;min-height:0;text-align:left;font:700 clamp(46px,9vh,72px)/1 "Barlow Condensed",Impact,sans-serif;color:var(--ink);text-shadow:-2px 0 var(--mg),2px 0 var(--ac);letter-spacing:.02em;cursor:pointer;animation:lk 1s ease both;transition:transform .2s,text-shadow .2s}
+.wlk:hover,.wlk:focus-visible{transform:translateX(10px);text-shadow:-3px 0 var(--mg),3px 0 var(--ac),0 0 18px var(--ac);outline:0}
+@keyframes intro{from{opacity:0;transform:scale(.22);border-radius:64px}to{opacity:1;transform:scale(1);border-radius:0}}
+@keyframes fadeIn{from{opacity:0}}
+@keyframes lk{from{opacity:0;transform:translateX(-24px)}}
+@media (prefers-reduced-motion:reduce){.wl,.wlk{animation:none!important}}
+:root{--hb:calc(max(48px,9vh) + env(safe-area-inset-bottom,0px))}
+.snd.hm{top:auto;bottom:var(--hb);right:max(28px,7vw);min-height:0;padding:0;border:0;background:none;box-shadow:none;font-size:18px;line-height:1;color:var(--ink);text-shadow:0 0 10px rgba(0,240,255,.5);letter-spacing:.04em}
+.snd.hm.f{animation:fadeIn 1s ease 2.2s both}
 </style>
 </head>
 <body>
@@ -105,13 +119,13 @@ const PLAN={
 };
 const PN=['Recovery','Foundation','Build','Advance'];
 const DAYS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
-let S={phase:0,cleared:false,logs:[],pro:{d:'',g:0},snd:true,vol:.6,src:'mine',first:''};
+let S={phase:0,cleared:false,logs:[],pro:{d:'',g:0},snd:true,vol:.6,first:''};
 try{const r=localStorage.getItem('granite1');if(r)S=Object.assign(S,JSON.parse(r))}catch(x){}
 const save=()=>{try{localStorage.setItem('granite1',JSON.stringify(S))}catch(x){}};
 const dk=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const sess=dow=>S.phase===0?(dow===0?['Rest day',[]]:['Recovery session',REC]):PLAN[S.phase][dow];
 const ok=i=>!i.g||S.cleared;
-let tab='today',Q=null,T=null;
+let tab='home',intro=true,Q=null,T=null;
 const $=id=>document.getElementById(id);
 const sum=a=>a.reduce((t,i)=>t+i.s,0);
 
@@ -120,19 +134,10 @@ const TRK=['music/cyberbeats.mp3'];let ti=0;const MU=new Audio();MU.preload='aut
 function duck(){MU.volume=Math.min(1,S.vol*(mood==='rest'?.35:1))}
 function playMine(){if(!MU.getAttribute('src'))MU.src=TRK[ti];duck();if(MU.paused)MU.play().catch(()=>{})}
 let AC=null,MG=null,NB=null,mood='menu',step=0,nt=0;
-const CH=[[57,60,64],[53,57,60],[48,52,55],[55,59,62]],mf=m=>440*Math.pow(2,(m-69)/12);
-const MO={menu:{b:84,k:0,h:0,bs:0,ar:2,pd:1},work:{b:126,k:1,h:1,bs:1,ar:2,pd:1},rest:{b:70,k:0,h:0,bs:0,ar:0,pd:1}};
+const mf=m=>440*Math.pow(2,(m-69)/12);
 function tone(t,f,d,ty,v,fl){const o=AC.createOscillator(),g=AC.createGain(),l=AC.createBiquadFilter();o.type=ty;o.frequency.value=f;l.type='lowpass';l.frequency.value=fl;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(l);l.connect(g);g.connect(MG);o.start(t);o.stop(t+d+.05)}
-function kick(t){const o=AC.createOscillator(),g=AC.createGain();o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(40,t+.12);g.gain.setValueAtTime(.9,t);g.gain.exponentialRampToValueAtTime(.001,t+.2);o.connect(g);g.connect(MG);o.start(t);o.stop(t+.22)}
 function hat(t,v){const s=AC.createBufferSource(),g=AC.createGain(),h=AC.createBiquadFilter();s.buffer=NB;h.type='highpass';h.frequency.value=7000;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+.05);s.connect(h);h.connect(g);g.connect(MG);s.start(t);s.stop(t+.06)}
-function sched(){if(!AC||AC.state!=='running'||S.src==='mine')return;const M=MO[mood],sd=60/M.b/4;if(nt<AC.currentTime)nt=AC.currentTime+.05;
- while(nt<AC.currentTime+.25){const s=step%16,c=CH[Math.floor(step/16)%4];
-  if(M.k&&s%4==0)kick(nt);if(M.h&&s%4==2)hat(nt,.25);if(M.h&&s%2==1)hat(nt,.08);
-  if(M.bs&&s%2==0)tone(nt,mf(c[0]-24),sd*1.6,'sawtooth',.16,500);
-  if(M.ar&&s%M.ar==0)tone(nt,mf(c[Math.floor(step/M.ar)%3]+12),sd*2,'square',.05,2500);
-  if(s==0&&M.pd)c.forEach(n=>tone(nt,mf(n),sd*15,'sawtooth',.035,900));
-  nt+=sd;step++}}
-function startAudio(){try{if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();MG=AC.createGain();MG.gain.value=S.vol*.8;MG.connect(AC.destination);NB=AC.createBuffer(1,AC.sampleRate*.2,AC.sampleRate);const d=NB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;nt=AC.currentTime+.1;setInterval(sched,100)}if(AC.state!=='running')AC.resume()}catch(x){}if(S.src==='mine')playMine()}
+function startAudio(){try{if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();MG=AC.createGain();MG.gain.value=S.vol*.8;MG.connect(AC.destination);NB=AC.createBuffer(1,AC.sampleRate*.2,AC.sampleRate);const d=NB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;}if(AC.state!=='running')AC.resume()}catch(x){}playMine()}
 function sfx(big){if(!S.snd||!AC||AC.state!=='running'||!NB)return;const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain(),l=AC.createBiquadFilter();
  o.type='sawtooth';o.frequency.setValueAtTime(180,t);o.frequency.exponentialRampToValueAtTime(1800,t+(big?.45:.25));l.type='lowpass';l.frequency.setValueAtTime(400,t);l.frequency.exponentialRampToValueAtTime(7000,t+.4);
  g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.2,t+.03);g.gain.exponentialRampToValueAtTime(.0001,t+(big?.6:.35));o.connect(l);l.connect(g);g.connect(MG);o.start(t);o.stop(t+.7);hat(t,.5);
@@ -140,8 +145,7 @@ function sfx(big){if(!S.snd||!AC||AC.state!=='running'||!NB)return;const t=AC.cu
  else tone(t+.25,mf(81),.25,'square',.09,3500)}
 function beep(){if(!S.snd||!AC||AC.state!=='running')return;if(Q.left>0&&Q.left<=3)tone(AC.currentTime,880,.12,'square',.12,3000);else if(Q.left===0)sfx(0)}
 function togg(){S.snd=!S.snd;save();if(S.snd)startAudio();else{MU.pause();if(AC)AC.suspend()}draw()}
-function setSrc(x){S.src=x;save();if(S.snd){if(x==='mine'){startAudio()}else{MU.pause();startAudio()}}draw()}
-document.addEventListener('pointerdown',()=>{if(S.snd&&(!AC||AC.state!=='running'||(S.src==='mine'&&MU.paused)))startAudio()});
+document.addEventListener('pointerdown',()=>{if(S.snd&&(!AC||AC.state!=='running'||MU.paused))startAudio()});
 const dd=k=>{const [y,m,d]=k.split('-');return new Date(+y,+m-1,+d)};
 const lab=k=>dd(k).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
 const shift=(k,n)=>{const d=dd(k);d.setDate(d.getDate()+n);return dk(d)};
@@ -149,8 +153,9 @@ const doneOn=k=>S.logs.some(l=>(l.f||l.d)===k);
 const hasW=k=>sess(dd(k).getDay())[1].length>0;
 const missed=k=>k<dk()&&k>=S.first&&hasW(k)&&!doneOn(k);
 let sel=dk();
-function nav(){$('nav').innerHTML=['today','plan','progress'].map(t=>`<button class="${tab===t?'on':''}" data-t="${t}">${t[0].toUpperCase()+t.slice(1)}</button>`).join('')}
-$('nav').onclick=ev=>{const b=ev.target.closest('button');if(b){const o=['today','plan','progress'],d=o.indexOf(b.dataset.t)>=o.indexOf(tab)?1:-1;go(()=>{tab=b.dataset.t;Q=null;clear();stopU();draw()},d)}};
+const PS=[0,'2027-01-10','2027-02-07','2027-03-07'];
+function nav(){document.querySelector('nav').style.display=tab==='home'&&!Q?'none':'';$('nav').innerHTML=['home','today','plan','progress','options'].map(t=>`<button class="${tab===t?'on':''}" data-t="${t}">${t[0].toUpperCase()+t.slice(1)}</button>`).join('')}
+$('nav').onclick=ev=>{const b=ev.target.closest('button');if(b){const o=['home','today','plan','progress','options'],d=o.indexOf(b.dataset.t)>=o.indexOf(tab)?1:-1;go(()=>{tab=b.dataset.t;Q=null;clear();stopU();draw()},d)}};
 function clear(){clearInterval(T);T=null}
 let U=null;const f=ms=>{const s=Math.max(0,Math.floor(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 function est(it){let t=0;it.forEach((x,i)=>{const n=parseInt(x.r)||0;t+=/min/.test(x.r)?n*60*x.s:/s$/.test(x.r)?x.s*(n+10):x.s*45;t+=75*(x.s-1);if(i)t+=90});return t*1000}
@@ -158,19 +163,15 @@ function stopU(){clearInterval(U);U=null}
 function startU(){stopU();U=setInterval(()=>{if(!Q||Q.t0==null)return;const a=$('tw'),b=$('te');const n=Q.ps||Date.now();if(a)a.textContent=f(n-Q.t0);const r=$('rp');if(r)r.style.strokeDashoffset=653.45*(1-Math.min(1,(n-Q.t0)/(Q.est||1)));if(!Q.ps&&!Q.fired&&Q.est&&n-Q.t0>=Q.est){Q.fired=1;sfx(1)}},500)}
 function go(fn,d){document.documentElement.style.setProperty('--d',d||1);if(document.startViewTransition&&!matchMedia('(prefers-reduced-motion:reduce)').matches)document.startViewTransition(fn);else fn()}
 
-function banner(){
- if(S.cleared)return'';
- const n=Math.max(0,Math.ceil((new Date(2027,0,8)-new Date())/864e5));
- return`<div class="card warn">Surgeon clearance expected around Jan 8 (${n} days). Dips, hanging work and core moves stay locked until you confirm clearance in the Plan tab.</div>`}
 
 function today(){
  const t=dk(),dow=dd(sel).getDay(),[name,all]=sess(dow),items=all.filter(ok),locked=all.length-items.length,done=doneOn(sel),ms=missed(sel);
- const mon=shift(sel,-((dow+6)%7));
- const strip=[...Array(7)].map((_,i)=>{const k=shift(mon,i),st=doneOn(k)?'f':missed(k)?'m':hasW(k)?'s':'r';return`<button class="dy ${k===sel?'sel':''} ${k===t?'td':''}" data-k="${k}" aria-label="${lab(k)}"><small>${'MTWTFSS'[i]}</small><b>${dd(k).getDate()}</b><i class="${st}"></i></button>`}).join('');
+ const mon=shift(sel,-dow);
+ const strip=[...Array(7)].map((_,i)=>{const k=shift(mon,i),st=doneOn(k)?'f':missed(k)?'m':hasW(k)?'s':'r';return`<button class="dy ${k===sel?'sel':''} ${k===t?'td':''}" data-k="${k}" aria-label="${lab(k)}"><small>${'SMTWTFS'[i]}</small><b>${dd(k).getDate()}</b><i class="${st}"></i></button>`}).join('');
  const miss=[1,2,3,4,5,6,7].map(i=>shift(t,-i)).filter(missed);
  const tag=!hasW(sel)?'Rest day':done?'Done':ms?'Missed':sel===t?'Today':sel>t?'Upcoming':'Past';
  const others=[1,2,3,4,5,6].filter(n=>n!==dow).map(n=>{const [nm,it]=sess(n),a=it.filter(ok);return a.length?`<div class="card row"><div><b>${nm}</b><div class="mu">${a.length} exercises, ${sum(a)} sets</div></div><button data-w="${n}">Start</button></div>`:''}).join('');
- return`${banner()}<div class="row"><button data-wk="-7" aria-label="Previous week">&lsaquo;</button><span class="mu">${lab(mon)} – ${lab(shift(mon,6))}</span><button data-wk="7" aria-label="Next week">&rsaquo;</button></div>
+ return`<div class="row"><button data-wk="-7" aria-label="Previous week">&lsaquo;</button><span class="mu">${lab(mon)} – ${lab(shift(mon,6))}</span><button data-wk="7" aria-label="Next week">&rsaquo;</button></div>
  <div class="wk">${strip}</div>
  ${miss.length?`<div class="card warn">Missed workouts: ${miss.map(k=>`<button class="chip" data-k="${k}">${lab(k)}</button>`).join(' ')}<br>Tap one to make it up on any day.</div>`:''}
  <p class="mu">${lab(sel)} · ${PN[S.phase]} phase · ${tag}</p><h1>${name}</h1>
@@ -180,13 +181,15 @@ function today(){
  <h2>${items.length?'Swap in another workout':'Pick a workout'}</h2>${others||'<p class="mu">Nothing unlocked yet.</p>'}`}
 
 
+function welcome(){const c=intro?'':' again';intro=false;return`<div class="wl${c}" id="wl"><div class="wm">${[['today','Today'],['plan','Plan'],['progress','Progress'],['options','Options']].map(([k,t],i)=>`<button class="wlk" data-go="${k}" style="animation-delay:${1.7+i*.18}s">${t}</button>`).join('')}</div></div>`}
+function options(){return`<h1>Options</h1><h2>Sound</h2><div class="card"><div class="row"><span>Music and countdown beeps</span><button id="snd2">${S.snd?'Turn off':'Turn on'}</button></div><input id="vol" type="range" min="0" max="100" value="${Math.round(S.vol*100)}" style="width:100%;margin-top:12px;accent-color:var(--ac)" aria-label="Volume"></div>
+ <h2>Surgeon clearance</h2><div class="card"><div class="row"><span>${S.cleared?'Cleared for core, dips and hanging work':'Not cleared yet'}</span><button id="clr">${S.cleared?'Lock again':'I’m cleared'}</button></div></div>`}
 function plan(){
- const mn=shift(dk(),-((new Date().getDay()+6)%7)),lst=n=>{const [nm,it]=sess(n),k=shift(mn,(n+6)%7);return`<div class="card"><div class="row"><b>${DAYS[n]} ${dd(k).getMonth()+1}/${dd(k).getDate()}: ${nm}</b><span class="mu">${doneOn(k)?'Done':''}</span></div>${it.map(i=>`<div class="ex ${ok(i)?'':'lock'}"><span>${i.n}</span><span class="mu">${i.s} × ${i.r}</span></div>`).join('')||'<span class="mu">Rest</span>'}</div>`};
+ const mn=S.phase?PS[S.phase]:shift(dk(),-dd(dk()).getDay()),lst=n=>{const [nm,it]=sess(n),k=shift(mn,n);return`<div class="card"><div class="row"><b>${DAYS[n]} ${dd(k).getMonth()+1}/${dd(k).getDate()}: ${nm}</b><span class="mu">${doneOn(k)?'Done':''}</span></div>${it.map(i=>`<div class="ex ${ok(i)?'':'lock'}"><span>${i.n}</span><span class="mu">${i.s} × ${i.r}</span></div>`).join('')||'<span class="mu">Rest</span>'}</div>`};
  return`<h1>Plan</h1><h2>Phase</h2><div class="seg">${PN.map((p,i)=>`<button class="${S.phase===i?'on':''}" data-p="${i}">${p}</button>`).join('')}</div>
  <p class="mu">Move up when you hit the top of every rep range with clean form. Take a lighter week every fourth week.</p>
- <h2>Sound</h2><div class="card"><div class="row"><span>Music and countdown beeps</span><button id="snd2">${S.snd?'Turn off':'Turn on'}</button></div><div class="seg" style="grid-template-columns:1fr 1fr;margin-top:12px"><button class="${S.src==='mine'?'on':''}" data-s="mine">My songs</button><button class="${S.src==='synth'?'on':''}" data-s="synth">Synth</button></div><input id="vol" type="range" min="0" max="100" value="${Math.round(S.vol*100)}" style="width:100%;margin-top:12px;accent-color:var(--ac)" aria-label="Volume"></div>
- <h2>Surgeon clearance</h2><div class="card"><div class="row"><span>${S.cleared?'Cleared for core, dips and hanging work':'Not cleared yet'}</span><button id="clr">${S.cleared?'Lock again':'I’m cleared'}</button></div></div>
- <h2>This week</h2>${[1,2,3,4,5,6,0].map(lst).join('')}`}
+ ${S.phase>0&&!S.cleared?`<div class="card warn">Dips, hanging moves and core work stay locked until your surgeon clears you. Confirm it in <button class="chip" data-t2="options">Options</button></div>`:''}
+ <h2>${S.phase?'Week 1':'This week'}</h2><p class="mu">${lab(mn)} – ${lab(shift(mn,6))}${S.phase?'. Phase runs through '+lab(shift(mn,27))+', repeating weekly.':''}</p>${[0,1,2,3,4,5,6].map(lst).join('')}`}
 
 function progress(){
  const days=new Set(S.logs.map(l=>l.d)),now=new Date();
@@ -231,15 +234,17 @@ function draw(){
  nav();const a=$('app');
  mood=Q?(Q.mode==='rest'?'rest':(Q.mode==='check'||Q.mode==='end')?'menu':'work'):'menu';
  duck();
- $('snd').textContent='Sound '+(S.snd?'on':'off');
+ $('snd').className='snd'+(tab==='home'&&!Q?' hm'+(intro?' f':''):'');$('snd').textContent='Sound '+(S.snd?'on':'off');
+ if(tab==='home'&&!Q&&$('wl'))return;
  if(Q){a.className=Q.ps?'paused':'';a.innerHTML=player();bindPlayer();return}
- a.className='';a.innerHTML=tab==='today'?today():tab==='plan'?plan():progress();
+ a.className='';a.innerHTML=tab==='home'?welcome():tab==='today'?today():tab==='plan'?plan():tab==='options'?options():progress();
+ a.querySelectorAll('[data-t2]').forEach(b=>b.onclick=()=>go(()=>{tab=b.dataset.t2;draw()},1));
+ a.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const t=b.dataset.go;go(()=>{tab=t;draw()},1)});
  if($('go'))$('go').onclick=()=>begin(sel,dd(sel).getDay());
  a.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>begin(sel,+b.dataset.w));
  a.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k,d=k>=sel?1:-1;go(()=>{sel=k;draw()},d)});
  a.querySelectorAll('[data-wk]').forEach(b=>b.onclick=()=>{const n=+b.dataset.wk;go(()=>{sel=shift(sel,n);draw()},n>0?1:-1)});
  a.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{S.phase=+b.dataset.p;save();draw()});
- a.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>setSrc(b.dataset.s));
  if($('snd2'))$('snd2').onclick=togg;
  if($('vol'))$('vol').oninput=ev=>{S.vol=ev.target.value/100;if(MG)MG.gain.value=S.vol*.8;duck();save()};
  if($('clr'))$('clr').onclick=()=>{S.cleared=!S.cleared;save();draw()};
