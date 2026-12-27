@@ -76,12 +76,12 @@ nav{view-transition-name:nav}
 .tg{font:700 48px/1 "Barlow Condensed",Impact,sans-serif;text-align:center;color:var(--mg);margin:8px 0 0}
 .wk{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:10px 0 14px}.dy{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;min-height:64px;color:var(--ink)}.dy small{color:var(--mu);font-size:12px}.dy b{font:700 22px/1 "Barlow Condensed",Impact,sans-serif}.dy.td small{color:var(--ac)}.dy.sel{border-color:var(--mg);box-shadow:0 0 12px rgba(255,43,214,.5)}.dy i{width:8px;height:8px;border-radius:50%;margin-top:2px}.dy i.f{background:var(--ac);box-shadow:0 0 6px var(--ac)}.dy i.m{background:var(--mg)}.dy i.s{border:1px solid var(--mu)}.chip{min-height:32px;padding:4px 10px;font-size:14px;margin:4px 4px 0 0;border-color:var(--wn);color:var(--wn)}
 body{background:#000}
-.wl{--iw:max(122.5vw,59.9vh);position:fixed;inset:0;z-index:4;overflow:hidden;background:#11192b;display:flex;align-items:flex-end}
-.wl::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,rgba(5,3,10,.85) 0%,rgba(5,3,10,.45) 40%,rgba(5,3,10,0) 70%)}
-.wp{position:absolute;z-index:0;width:var(--iw);aspect-ratio:1023/1537;right:calc(var(--iw)*-.1867);top:max(0px,calc(100% - var(--iw)*1.5024));background:url(bg.jpg) center/100% 100% no-repeat;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 14%);mask-image:linear-gradient(to bottom,transparent 0,#000 14%);animation:wpIn 2.4s ease 1s both}
-.wic{position:absolute;z-index:1;left:50%;top:50%;width:min(64vw,64vh,360px);aspect-ratio:1;background:url(intro.jpg) center/cover;-webkit-mask-image:radial-gradient(circle closest-side,#000 58%,transparent 100%);mask-image:radial-gradient(circle closest-side,#000 58%,transparent 100%);animation:icIn 3.4s ease both}
+.wl{--iw:max(122.9vw,59.45dvh);position:fixed;inset:0;z-index:4;overflow:hidden;background:#0b111f;display:flex;align-items:flex-end}
+.wl::before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(90deg,rgba(5,3,10,.85) 0%,rgba(5,3,10,.45) 40%,rgba(5,3,10,0) 70%)}
+.wp{position:absolute;z-index:1;pointer-events:none;width:var(--iw);aspect-ratio:0.59445;right:calc(var(--iw)*-.1867);top:0;background:url(bg.jpg) center/100% 100% no-repeat;animation:wpIn 2s ease 1.2s both}
+.wic{position:absolute;z-index:0;pointer-events:none;left:50%;top:50%;width:min(64vw,64vh,360px);aspect-ratio:1;background:url(intro.jpg) center/cover;-webkit-mask-image:radial-gradient(circle closest-side,#000 58%,transparent 100%);mask-image:radial-gradient(circle closest-side,#000 58%,transparent 100%);animation:icIn 3.4s ease both}
 .wl.again .wp{animation:fadeIn .45s ease both}.wl.again .wic{display:none}.wl.again .wlk{animation-delay:.1s!important}
-.wm{position:relative;display:flex;flex-direction:column;gap:clamp(26px,7vh,56px);padding-left:max(28px,7vw);padding-bottom:var(--hb)}
+.wm{position:relative;z-index:3;display:flex;flex-direction:column;gap:clamp(26px,7vh,56px);padding-left:max(28px,7vw);padding-bottom:var(--hb)}
 .wlk{background:none;border:0;padding:0;min-height:0;text-align:left;font:700 clamp(36px,7vh,56px)/1 "Barlow Condensed",Impact,sans-serif;color:var(--ink);text-shadow:-2px 0 var(--mg),2px 0 var(--ac);letter-spacing:.02em;cursor:pointer;animation:lk 1s ease both;transition:transform .2s,text-shadow .2s}
 .wlk:hover,.wlk:focus-visible{transform:translateX(10px);text-shadow:-3px 0 var(--mg),3px 0 var(--ac),0 0 18px var(--ac);outline:0}
 @keyframes wpIn{from{opacity:0}}
@@ -179,7 +179,7 @@ function today(){
  <h2>${items.length?'Swap in another workout':'Pick a workout'}</h2>${others||'<p class="mu">Nothing unlocked yet.</p>'}`}
 
 
-function welcome(){const c=intro?'':' again';intro=false;return`<div class="wl${c}" id="wl"><div class="wp"></div><div class="wic"></div><div class="wm">${[['today','Today'],['plan','Plan'],['progress','Progress'],['options','Options']].map(([k,t],i)=>`<button class="wlk" data-go="${k}" style="animation-delay:${2.6+i*.18}s">${t}</button>`).join('')}</div></div>`}
+function welcome(){const c=intro?'':' again';intro=false;return`<div class="wl${c}" id="wl"><div class="wp"></div><div class="wic"></div><div class="wm">${[['today','Today'],['plan','Plan'],['progress','Progress'],['options','Options']].map(([k,t],i)=>`<button class="wlk" data-go="${k}" style="animation-delay:${2.9+i*.18}s">${t}</button>`).join('')}</div></div>`}
 function options(){return`<h1>Options</h1><h2>Sound</h2><div class="card"><div class="row"><span>Music and countdown beeps</span><button id="snd2">${S.snd?'Turn off':'Turn on'}</button></div><input id="vol" type="range" min="0" max="100" value="${Math.round(S.vol*100)}" style="width:100%;margin-top:12px;accent-color:var(--ac)" aria-label="Volume"></div>
  <h2>Surgeon clearance</h2><div class="card"><div class="row"><span>${S.cleared?'Cleared for core, dips and hanging work':'Not cleared yet'}</span><button id="clr">${S.cleared?'Lock again':'I’m cleared'}</button></div></div>`}
 function plan(){
