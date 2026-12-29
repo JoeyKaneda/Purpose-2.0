@@ -75,7 +75,7 @@ nav{view-transition-name:nav}
 .rg{position:relative;width:220px;height:220px;margin:14px auto}.rg svg{position:absolute;inset:0}.ri{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}.ri p{margin:0 0 2px;font-size:13px}.ri b{font:700 52px/1 "Barlow Condensed",Impact,sans-serif;color:var(--ac);text-shadow:0 0 16px rgba(0,240,255,.55);font-variant-numeric:tabular-nums}.ri span{font:700 26px/1.1 "Barlow Condensed",Impact,sans-serif;color:var(--mu)}
 .cd{font:700 64px/1 "Barlow Condensed",Impact,sans-serif;text-align:center;color:var(--mg);text-shadow:0 0 16px rgba(255,43,214,.5);margin:0 0 12px}
 .tg{font:700 48px/1 "Barlow Condensed",Impact,sans-serif;text-align:center;color:var(--mg);margin:8px 0 0}
-.wk{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:10px 0 14px}.dy{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;min-height:64px;color:var(--ink)}.dy small{color:var(--mu);font-size:12px}.dy b{font:700 22px/1 "Barlow Condensed",Impact,sans-serif}.dy.td small{color:var(--ac)}.dy.sel{border-color:var(--mg);box-shadow:0 0 12px rgba(255,43,214,.5)}.dy i{width:8px;height:8px;border-radius:50%;margin-top:2px}.dy i.f{background:var(--ac);box-shadow:0 0 6px var(--ac)}.dy i.m{background:var(--mg)}.dy i.s{border:1px solid var(--mu)}.chip{min-height:32px;padding:4px 10px;font-size:14px;margin:4px 4px 0 0;border-color:var(--wn);color:var(--wn)}
+.wk{display:grid;grid-template-columns:.55fr repeat(7,1fr) .55fr;gap:6px;margin:10px 0 14px}.dy{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;min-height:64px;color:var(--ink)}.dy small{color:var(--mu);font-size:12px}.dy b{font:700 22px/1 "Barlow Condensed",Impact,sans-serif}.dy.td small{color:var(--ac)}.dy.sel{border-color:var(--mg);box-shadow:0 0 12px rgba(255,43,214,.5)}.dy i{width:8px;height:8px;border-radius:50%;margin-top:2px}.dy i.f{background:var(--ac);box-shadow:0 0 6px var(--ac)}.dy i.m{background:var(--mg)}.dy i.s{border:1px solid var(--mu)}.chip{min-height:32px;padding:4px 10px;font-size:14px;margin:4px 4px 0 0;border-color:var(--wn);color:var(--wn)}
 body{background:#000}
 .wl{--iw:max(122.9vw,59.45dvh);position:fixed;inset:0;z-index:4;overflow:hidden;background:#0b111f;display:flex;align-items:flex-end}
 .wl::before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(90deg,rgba(5,3,10,.85) 0%,rgba(5,3,10,.45) 40%,rgba(5,3,10,0) 70%)}
@@ -83,7 +83,7 @@ body{background:#000}
 .wic{position:absolute;z-index:0;pointer-events:none;left:50%;top:50%;width:min(64vw,64vh,360px);aspect-ratio:1;background:url(intro.jpg) center/cover;-webkit-mask-image:radial-gradient(circle closest-side,#000 58%,transparent 100%);mask-image:radial-gradient(circle closest-side,#000 58%,transparent 100%);animation:icIn 3.4s ease both}
 .wl.again .wp{animation:fadeIn .45s ease both}.wl.again .wic{display:none}.wl.again .wlk{animation-delay:.1s!important}
 .wm{position:relative;z-index:3;display:flex;flex-direction:column;gap:clamp(26px,7vh,56px);padding-left:max(28px,7vw);padding-bottom:var(--hb)}
-.wlk{background:none;border:0;padding:0;min-height:0;text-align:left;font:700 clamp(36px,7vh,56px)/1 "Barlow Condensed",Impact,sans-serif;color:var(--ink);text-shadow:-2px 0 var(--mg),2px 0 var(--ac);letter-spacing:.02em;cursor:pointer;animation:lk 1s ease both;transition:transform .2s,text-shadow .2s}
+.wlk{background:none;border:0;padding:0;min-height:0;text-align:left;font:700 clamp(32.4px,6.3vh,50.4px)/1 "Barlow Condensed",Impact,sans-serif;color:var(--ink);text-shadow:-2px 0 var(--mg),2px 0 var(--ac);letter-spacing:.02em;cursor:pointer;animation:lk 1s ease both;transition:transform .2s,text-shadow .2s}
 .wlk:hover,.wlk:focus-visible{transform:translateX(10px);text-shadow:-3px 0 var(--mg),3px 0 var(--ac),0 0 18px var(--ac);outline:0}
 @keyframes wpIn{from{opacity:0}}
 @keyframes icIn{0%{opacity:0;transform:translate(-50%,-50%) scale(.5)}35%{opacity:1;transform:translate(-50%,-50%) scale(.85)}65%{opacity:1;transform:translate(-50%,-50%) scale(1.05)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.55)}}
@@ -101,6 +101,7 @@ img,svg{-webkit-user-drag:none;pointer-events:none}
 .wtl{position:absolute;z-index:3;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + max(14px,2vh));pointer-events:none;animation:fadeIn 1.2s ease 2.7s both}
 .wl.again .wtl{animation:fadeIn .45s ease both}
 @media (prefers-reduced-motion:reduce){.wtl{animation:none!important}}
+.nv{padding:0;min-height:64px;font-size:30px;line-height:1;color:var(--ac)}.dn{color:var(--ac);font-size:14px}.hi{padding-top:11.5px;padding-bottom:11.5px}
 </style>
 </head>
 <body>
@@ -110,7 +111,7 @@ img,svg{-webkit-user-drag:none;pointer-events:none}
 const e=(n,s,r,g)=>({n,s,r,g});
 const HIKE=e('Stone Mountain walk-up or brisk walk',1,'45 min');
 const LEG=[e('Squats',3,'12'),e('Lunges (each leg)',3,'10'),e('Calf raises',3,'15')];
-const REC=[e('Easy walk on flat ground',1,'30 min'),e('Scapular push-ups',2,'10'),e('Face pulls (band)',2,'10')];
+const REC=[e('Walk on flat ground',1,'30 min'),e('Scapular push-ups',2,'10'),e('Face pulls (band)',2,'10')];
 const mk=(a,b,c,d)=>({1:['Push A',a],2:['Pull A',b],3:['Hike day',[HIKE]],4:['Push B',c],5:['Pull B + core',d],6:['Hike + legs',[HIKE,...LEG]],0:['Rest day',[]]});
 const PLAN={
 1:mk([e('Decline push-ups',3,'8–12'),e('Scapular push-ups',2,'12'),e('Pike push-ups',3,'6–10'),e('Chest dip negatives',3,'4',1)],
@@ -185,24 +186,23 @@ function today(){
  const strip=[...Array(7)].map((_,i)=>{const k=shift(mon,i),st=doneOn(k)?'f':missed(k)?'m':hasW(k)?'s':'r';return`<button class="dy ${k===sel?'sel':''} ${k===t?'td':''}" data-k="${k}" aria-label="${lab(k)}"><small>${'SMTWTFS'[i]}</small><b>${dd(k).getDate()}</b><i class="${st}"></i></button>`}).join('');
  const miss=[1,2,3,4,5,6,7].map(i=>shift(t,-i)).filter(missed);
  const tag=!hasW(sel)?'Rest day':done?'Done':ms?'Missed':sel===t?'Today':sel>t?'Upcoming':'Past';
- const others=[1,2,3,4,5,6].filter(n=>n!==dow).map(n=>{const [nm,it]=sess(n),a=it.filter(ok);return a.length?`<div class="card row"><div><b>${nm}</b><div class="mu">${a.length} exercises, ${sum(a)} sets</div></div><button data-w="${n}">Start</button></div>`:''}).join('');
- return`<div class="row"><button data-wk="-7" aria-label="Previous week">&lsaquo;</button><span class="mu">${lab(mon)} – ${lab(shift(mon,6))}</span><button data-wk="7" aria-label="Next week">&rsaquo;</button></div>
- <div class="wk">${strip}</div>
+ const nm=new Set([1,2,3,4,5,6].map(n=>sess(n)[0])),seen=new Set([name]);
+ const others=nm.size>1?[1,2,3,4,5,6].filter(n=>{const x=sess(n)[0];if(seen.has(x))return false;seen.add(x);return true}).map(n=>{const [x,it]=sess(n),a=it.filter(ok);return a.length?`<div class="card row"><div><b>${x}</b><div class="mu">${a.length} exercises, ${sum(a)} sets</div></div><button data-w="${n}">Start</button></div>`:''}).join(''):'';
+ return`<h1>${PN[S.phase]}</h1>
+ <div class="wk"><button class="nv" data-wk="-7" aria-label="Previous week">&lsaquo;</button>${strip}<button class="nv" data-wk="7" aria-label="Next week">&rsaquo;</button></div>
  ${miss.length?`<div class="card warn">Missed workouts: ${miss.map(k=>`<button class="chip" data-k="${k}">${lab(k)}</button>`).join(' ')}<br>Tap one to make it up on any day.</div>`:''}
- <p class="mu">${lab(sel)} · ${PN[S.phase]} phase · ${tag}</p><h1>${name}</h1>
+ <p class="mu">${lab(sel)} · ${tag}</p>${name==='Recovery session'?'':`<h2 style="margin-top:6px">${name}</h2>`}
  ${items.length?`<p class="mu">${items.length} exercises, ${sum(items)} sets${locked?`, ${locked} locked`:''}</p>
  <div class="card">${all.map(i=>`<div class="ex ${ok(i)?'':'lock'}"><b>${i.n}</b><span class="mu">${ok(i)?i.s+' × '+i.r:'Locked'}</span></div>`).join('')}</div>
  <button class="pri" id="go">${done?'Do it again':ms?'Make up this workout':'Start workout'}</button>`:'<div class="card">Rest is when the muscle gets built. Feeling good? Pick any workout below.</div>'}
- <h2>${items.length?'Swap in another workout':'Pick a workout'}</h2>${others||'<p class="mu">Nothing unlocked yet.</p>'}`}
-
-
+ ${others?`<h2>${items.length?'Swap in another workout':'Pick a workout'}</h2>${others}`:''}`}
 function welcome(){const c=intro?'':' again';intro=false;return`<div class="wl${c}" id="wl"><div class="wp"></div><div class="wic"></div><div class="ttl wtl"><b>Purpose</b><span>Calisthenics Coach</span></div><div class="wm">${[['today','Today'],['plan','Plan'],['progress','Progress'],['options','Options']].map(([k,t],i)=>`<button class="wlk" data-go="${k}" style="animation-delay:${2.9+i*.18}s">${t}</button>`).join('')}</div></div>`}
 function options(){return`<div class="ttl" style="margin:2px 0 20px"><b>Purpose</b><span>Calisthenics Coach</span></div><h1>Options</h1><h2>Sound</h2><div class="card"><div class="row"><span>Music and countdown beeps</span><button id="snd2">${S.snd?'Turn off':'Turn on'}</button></div><input id="vol" type="range" min="0" max="100" value="${Math.round(S.vol*100)}" style="width:100%;margin-top:12px;accent-color:var(--ac)" aria-label="Volume"></div>
  <h2>Surgeon clearance</h2><div class="card"><div class="row"><span>${S.cleared?'Cleared for core, dips and hanging work':'Not cleared yet'}</span><button id="clr">${S.cleared?'Lock again':'I’m cleared'}</button></div></div>`}
 function plan(){
- const mn=S.phase?PS[S.phase]:shift(dk(),-dd(dk()).getDay()),lst=n=>{const [nm,it]=sess(n),k=shift(mn,n);return`<div class="card"><div class="row"><b>${DAYS[n]} ${dd(k).getMonth()+1}/${dd(k).getDate()}: ${nm}</b><span class="mu">${doneOn(k)?'Done':''}</span></div>${it.map(i=>`<div class="ex ${ok(i)?'':'lock'}"><span>${i.n}</span><span class="mu">${i.s} × ${i.r}</span></div>`).join('')||'<span class="mu">Rest</span>'}</div>`};
+ const mn=S.phase?PS[S.phase]:shift(dk(),-dd(dk()).getDay()),lst=n=>{const [nm,it]=sess(n),k=shift(mn,n);return`<div class="card"><div class="row"><b>${DAYS[n]} ${dd(k).getMonth()+1}/${dd(k).getDate()}: ${nm}</b><span class="dn">${doneOn(k)?'Done':''}</span></div>${it.map(i=>`<div class="ex ${ok(i)?'':'lock'}"><span>${i.n}</span><span class="mu">${i.s} × ${i.r}</span></div>`).join('')||''}</div>`};
  return`<h1>Plan</h1><h2>Phase</h2><div class="seg">${PN.map((p,i)=>`<button class="${S.phase===i?'on':''}" data-p="${i}">${p}</button>`).join('')}</div>
- <p class="mu">Move up when you hit the top of every rep range with clean form. Take a lighter week every fourth week.</p>
+ <p class="mu">Move up when you hit the top of every rep range with clean form.</p>
  ${S.phase>0&&!S.cleared?`<div class="card warn">Dips, hanging moves and core work stay locked until your surgeon clears you. Confirm it in <button class="chip" data-t2="options">Options</button></div>`:''}
  <h2>${S.phase?'Week 1':'This week'}</h2><p class="mu">${lab(mn)} – ${lab(shift(mn,6))}${S.phase?'. Phase runs through '+lab(shift(mn,27))+', repeating weekly.':''}</p>${[0,1,2,3,4,5,6].map(lst).join('')}`}
 
@@ -216,7 +216,7 @@ function progress(){
  ${flag?'<div class="card warn">Recent sessions had groin pulling or pain. Ease off and check in with your surgeon.</div>':''}
  <h2>Last 14 days</h2><div class="dots">${last.map(f=>`<i class="${f?'f':''}"></i>`).join('')}</div>
  <h2>Protein goal: 145g</h2><div class="card"><div class="row" style="flex-wrap:wrap"><button data-pro="20">+20g</button><button data-pro="30">+30g</button><button data-pro="40">+40g</button><button data-pro="0">Reset</button></div></div>
- <h2>History</h2>${S.logs.slice(-6).reverse().map(l=>`<div class="card row"><b>${l.n}</b><span class="mu">${l.d}${l.f&&l.f!==l.d?' (for '+l.f+')':''}${l.m?' · '+l.m+' min':''}</span></div>`).join('')||'<p class="mu">Finish a workout to see it here.</p>'}`}
+ <h2>History</h2>${S.logs.slice(-6).reverse().map(l=>`<div class="card row hi"><b>${l.n}</b><span class="mu">${l.d}${l.f&&l.f!==l.d?' (for '+l.f+')':''}${l.m?' · '+l.m+' min':''}</span></div>`).join('')||'<p class="mu">Finish a workout to see it here.</p>'}`}
 
 function player(){
  const it=Q.items[Q.i],last=Q.mode;
