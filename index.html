@@ -93,7 +93,7 @@ body{background:#000}
 :root{--hb:calc(max(48px,9vh) + env(safe-area-inset-bottom,0px))}
 *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 body{touch-action:manipulation}
-img,svg{-webkit-user-drag:none;pointer-events:none}
+img,svg,video{-webkit-user-drag:none;pointer-events:none}
 .ttl{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
 .ttl b{font:700 clamp(50px,8vh,68px)/1 "Barlow Condensed",Impact,sans-serif;color:var(--ink);text-shadow:-2px 0 var(--mg),2px 0 var(--ac);letter-spacing:.03em}
 .ttl span{font:600 clamp(18px,2.6vh,24px)/1.1 "Barlow Condensed",Impact,sans-serif;letter-spacing:.2em;color:var(--ac);text-shadow:0 0 12px rgba(0,240,255,.55)}
@@ -127,6 +127,7 @@ const PLAN={
 [e('Handstand push-ups (partial)',4,'4'),e('Elevated pike push-ups',3,'8'),e('Pseudo planche push-ups',3,'8'),e('Scapular push-ups',2,'12')],
 [e('Hanging leg raises, straight',3,'9',1),e('Ab wheel rollouts, knees',3,'7',1),e('L-sit',4,'15s',1),e('Dragon flag negatives',3,'4',1),e('Dead hangs',3,'45s')])
 };
+const ANIM={'Scapular push-ups':`<video src="video/scapular-pushups.mp4" autoplay muted loop playsinline preload="auto" disablepictureinpicture aria-label="Scapular push-up demonstration" style="display:block;width:100%;max-width:480px;margin:10px auto;border-radius:10px;background:#fff"></video><p class="mu" style="text-align:center;margin:0 0 10px">Arms stay straight. Sink the chest, then push the floor away.</p>`};
 const PN=['Recovery','Foundation','Build','Advance'];
 const DAYS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 let S={phase:0,cleared:false,logs:[],pro:{d:'',g:0},snd:true,vol:.6,first:''};
@@ -219,7 +220,7 @@ function progress(){
  <h2>History</h2>${S.logs.slice(-6).reverse().map(l=>`<div class="card row hi"><b>${l.n}</b><span class="mu">${l.d}${l.f&&l.f!==l.d?' (for '+l.f+')':''}${l.m?' · '+l.m+' min':''}</span></div>`).join('')||'<p class="mu">Finish a workout to see it here.</p>'}`}
 
 function player(){
- const it=Q.items[Q.i],last=Q.mode;
+ const it=Q.items[Q.i],last=Q.mode,an=it&&ANIM[it.n]||'';
  const C=653.45,nw=Q.ps||Date.now(),p0=Math.min(1,(nw-Q.t0)/(Q.est||1));
  const ring=`<div class="rg"><svg viewBox="0 0 240 240" width="220" height="220" aria-hidden="true"><circle cx="120" cy="120" r="116" fill="none" stroke="var(--mu)" stroke-width="6" stroke-dasharray="2 10.15" opacity=".45"/><circle cx="120" cy="120" r="102" fill="none" stroke="var(--ln)" stroke-width="12"/><circle id="rp" cx="120" cy="120" r="102" fill="none" stroke="var(--ac)" stroke-width="12" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-p0)}" transform="rotate(-90 120 120)" style="filter:drop-shadow(0 0 6px var(--ac))"/></svg><div class="ri"><p class="mu">Workout time</p><b id="tw">${f(nw-Q.t0)}</b><span>/ ${f(Q.est)}</span></div></div>`;
  const ctl=`<div class="ctl"><button id="cs" ${Q.ps?'':'disabled'}>Start</button><button id="cp" ${Q.ps?'disabled':''}>Stop</button><button id="cr">Reset</button></div>`;
@@ -230,7 +231,7 @@ function player(){
  if(Q.mode==='rest'){const nx=Q.set<=it.s?it:Q.items[Q.i];return`${hd}<h2>Rest</h2>${ring}<div class="cd">${Q.left}</div>${ctl}<p class="mu" style="text-align:center">Next: ${nx.n}, set ${Q.set} of ${nx.s}</p><div class="row"><button id="p15" style="flex:1">+15 sec</button><button class="pri" id="skip" style="flex:2">Skip rest</button></div>`}
  if(Q.mode==='hold')return`${hd}<h1>${it.n}</h1>${ring}<div class="cd">${Q.left}</div>${ctl}<p class="mu" style="text-align:center">Breathe out steadily. Don’t hold your breath.</p>`;
  const cardio=/min/.test(it.r),hold=/s$/.test(it.r);
- return`${hd}<h1>${it.n}</h1><p class="mu">Set ${Q.set} of ${it.s}</p><div class="tg">${it.r}</div>${ring}${ctl}
+ return`${hd}<h1>${it.n}</h1><p class="mu">Set ${Q.set} of ${it.s}</p><div class="tg">${/^[\d–-]+$/.test(it.r)?it.r+' Reps':it.r}</div>${an?an+ctl:ring+ctl}
  <button class="pri" id="${hold?'hold':'done'}">${hold?'Start hold':cardio?'Finished':'Set done'}</button>
  <p class="mu" style="margin-top:14px">Stop 2 to 3 reps short of failure. Exhale on the effort.</p>
  <button id="quit" style="margin-top:8px">End workout</button>`}
