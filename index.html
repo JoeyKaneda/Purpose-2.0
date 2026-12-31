@@ -98,10 +98,11 @@ img,svg,video{-webkit-user-drag:none;pointer-events:none}
 .ttl b{font:700 clamp(50px,8vh,68px)/1 "Barlow Condensed",Impact,sans-serif;color:var(--ink);text-shadow:-2px 0 var(--mg),2px 0 var(--ac);letter-spacing:.03em}
 .ttl span{font:600 clamp(18px,2.6vh,24px)/1.1 "Barlow Condensed",Impact,sans-serif;letter-spacing:.2em;color:var(--ac);text-shadow:0 0 12px rgba(0,240,255,.55)}
 .ttl b{line-height:.86}
-.wtl{position:absolute;z-index:3;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + max(14px,2vh));pointer-events:none;animation:fadeIn 1.2s ease 2.7s both}
+.wtl{position:absolute;z-index:3;left:max(28px,7vw);right:max(28px,7vw);align-items:flex-start;text-align:left;top:calc(env(safe-area-inset-top,0px) + max(4px,.5vh));pointer-events:none;animation:fadeIn 1.2s ease 2.7s both}
 .wl.again .wtl{animation:fadeIn .45s ease both}
 @media (prefers-reduced-motion:reduce){.wtl{animation:none!important}}
 .nv{padding:0;min-height:64px;font-size:30px;line-height:1;color:var(--ac)}.dn{color:var(--ac);font-size:14px}.hi{padding-top:11.5px;padding-bottom:11.5px}
+.wtl b,.wtl span{margin-left:-.03em}
 </style>
 </head>
 <body>
@@ -170,10 +171,10 @@ const missed=k=>k<dk()&&k>=S.first&&hasW(k)&&!doneOn(k);
 let sel=dk();
 const PS=[0,'2027-01-10','2027-02-07','2027-03-14'],PE=[0,'2027-02-06','2027-03-13',''];
 function fitT(){document.querySelectorAll('.ttl').forEach(t=>{const b=t.children[0],s=t.children[1],home=t.classList.contains('wtl'),W=innerWidth,H=innerHeight,cw=home?W:Math.min(W,480);
- b.style.fontSize='100px';const k=b.getBoundingClientRect().width/100;if(!k)return;let fs=.75*cw/k;
- if(home){const iw=Math.max(1.229*W,.59445*H),tp=parseFloat(getComputedStyle(t).top)||0;fs=Math.min(fs,(.16*iw/.59445-12-tp-4)/1.19)}
+ b.style.fontSize='100px';const k=b.getBoundingClientRect().width/100;if(!k)return;let fs=home?(W-2*Math.max(28,.07*W))/(k-.03):.75*cw/k;
+ if(home){const iw=Math.max(1.229*W,.59445*H),tp=parseFloat(getComputedStyle(t).top)||0;fs=Math.min(fs,(.167*iw/.59445-2-tp-4)/1.19,120)}
  fs=Math.max(24,fs);b.style.fontSize=fs+'px';s.style.fontSize=fs*.3+'px';s.style.letterSpacing='0px';s.style.paddingLeft='0px';
- const tw=b.getBoundingClientRect().width,sw=s.getBoundingClientRect().width,ls=Math.max(0,(tw-sw)/s.textContent.length);s.style.letterSpacing=ls+'px';s.style.paddingLeft=ls+'px'})}
+ const tw=b.getBoundingClientRect().width-(home?.03*fs:0),sw=s.getBoundingClientRect().width,ls=Math.max(0,(tw-sw)/(s.textContent.length-(home?1:0)));s.style.letterSpacing=ls+'px';s.style.paddingLeft=(home?0:ls)+'px'})}
 function nav(){document.querySelector('nav').style.display=tab==='home'&&!Q?'none':'';$('nav').innerHTML=['home','today','plan','progress','options'].map(t=>`<button class="${tab===t?'on':''}" data-t="${t}">${t[0].toUpperCase()+t.slice(1)}</button>`).join('')}
 $('nav').onclick=ev=>{const b=ev.target.closest('button');if(b){const o=['home','today','plan','progress','options'],d=o.indexOf(b.dataset.t)>=o.indexOf(tab)?1:-1;go(()=>{tab=b.dataset.t;Q=null;clear();stopU();draw()},d)}};
 function clear(){clearInterval(T);T=null}
